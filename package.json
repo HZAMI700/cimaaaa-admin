@@ -1,0 +1,9 @@
+{
+  "name": "cimaaaa-admin",
+  "version": "1.0.0",
+  "description": "Admin Dashboard for Movies & Series with vidsrc-embed.ru API",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}

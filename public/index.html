@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cimaaaa - Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <h2>Cimaaaa</h2>
+        <span>Admin Dashboard</span>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-tab="movies">Movies</button>
+        <button class="nav-btn" data-tab="series">Series</button>
+        <button class="nav-btn" data-tab="scrape">Scrape Content</button>
+        <button class="nav-btn" data-tab="embed-test">Embed Tester</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span>All subtitles: Arabic (ar)</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- MOVIES TAB -->
+      <section id="tab-movies" class="tab-panel active">
+        <div class="panel-header">
+          <h1>Movies</h1>
+          <button class="btn btn-primary" onclick="showModal('add-movie-modal')">+ Add Movie</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="movie-search" placeholder="Search movies..." oninput="filterMovies()">
+        </div>
+        <div id="movies-grid" class="content-grid"></div>
+      </section>
+
+      <!-- SERIES TAB -->
+      <section id="tab-series" class="tab-panel">
+        <div class="panel-header">
+          <h1>Series</h1>
+          <button class="btn btn-primary" onclick="showModal('add-series-modal')">+ Add Series</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="series-search" placeholder="Search series..." oninput="filterSeries()">
+        </div>
+        <div id="series-grid" class="content-grid"></div>
+      </section>
+
+      <!-- SCRAPE TAB -->
+      <section id="tab-scrape" class="tab-panel">
+        <div class="panel-header">
+          <h1>Scrape Latest Content</h1>
+        </div>
+        <div class="scrape-controls">
+          <div class="scrape-type-selector">
+            <button class="btn active" data-scrape="movies" onclick="switchScrapeType('movies')">Movies</button>
+            <button class="btn" data-scrape="tvshows" onclick="switchScrapeType('tvshows')">TV Shows</button>
+            <button class="btn" data-scrape="episodes" onclick="switchScrapeType('episodes')">Episodes</button>
+          </div>
+          <div class="scrape-actions">
+            <input type="number" id="scrape-page" value="1" min="1" style="width:80px">
+            <button class="btn btn-primary" onclick="loadScrapedContent()">Load Page</button>
+            <button class="btn btn-success" onclick="addSelectedScraped()">Add Selected</button>
+          </div>
+        </div>
+        <div id="scrape-results" class="content-grid"></div>
+        <div id="scrape-loading" class="loading" style="display:none">Loading...</div>
+      </section>
+
+      <!-- EMBED TESTER TAB -->
+      <section id="tab-embed-test" class="tab-panel">
+        <div class="panel-header">
+          <h1>Embed URL Tester</h1>
+        </div>
+        <div class="embed-tester">
+          <div class="form-row">
+            <label>Type</label>
+            <select id="embed-type" onchange="updateEmbedFields()">
+              <option value="movie">Movie</option>
+              <option value="tv">TV Show</option>
+              <option value="episode">Episode</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>TMDB ID</label>
+            <input type="text" id="embed-tmdb" placeholder="e.g. 385687">
+          </div>
+          <div class="form-row">
+            <label>IMDB ID</label>
+            <input type="text" id="embed-imdb" placeholder="e.g. tt5433140">
+          </div>
+          <div id="episode-fields" style="display:none">
+            <div class="form-row">
+              <label>Season</label>
+              <input type="number" id="embed-season" min="1" value="1">
+            </div>
+            <div class="form-row">
+              <label>Episode</label>
+              <input type="number" id="embed-episode" min="1" value="1">
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Subtitle Language</label>
+            <select id="embed-ds-lang">
+              <option value="ar" selected>Arabic (ar)</option>
+              <option value="en">English (en)</option>
+              <option value="de">German (de)</option>
+              <option value="fr">French (fr)</option>
+              <option value="es">Spanish (es)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Autoplay</label>
+            <select id="embed-autoplay">
+              <option value="1">On</option>
+              <option value="0">Off</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="generateEmbedUrl()">Generate URL</button>
+          <div id="embed-output" style="display:none">
+            <h3>Generated URL:</h3>
+            <code id="embed-url-text"></code>
+            <button class="btn" onclick="copyEmbedUrl()">Copy</button>
+            <div class="preview-frame">
+              <iframe id="embed-iframe" src="" frameborder="0" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD MOVIE MODAL -->
+  <div id="add-movie-modal" class="modal" style="display:none">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Movie</h2>
+        <button class="modal-close" onclick="hideModal('add-movie-modal')">&times;</button>
+      </div>
+      <form id="add-movie-form" onsubmit="return addMovie(event)">
+        <div class="form-row">
+          <label>Title (English)</label>
+          <input type="text" name="title" required>
+        </div>
+        <div class="form-row">
+          <label>Title (Arabic)</label>
+          <input type="text" name="title_ar">
+        </div>
+        <div class="form-row">
+          <label>TMDB ID</label>
+          <input type="text" name="tmdb_id" placeholder="from themoviedb.com">
+        </div>
+        <div class="form-row">
+          <label>IMDB ID</label>
+          <input type="text" name="imdb_id" placeholder="e.g. tt5433140">
+        </div>
+        <div class="form-row">
+          <label>Poster URL</label>
+          <input type="text" name="poster">
+        </div>
+        <div class="form-row">
+          <label>Backdrop URL</label>
+          <input type="text" name="backdrop">
+        </div>
+        <div class="form-row">
+          <label>Overview</label>
+          <textarea name="overview" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <label>Year</label>
+          <input type="text" name="year" placeholder="2024">
+        </div>
+        <div class="form-row">
+          <label>Genre</label>
+          <input type="text" name="genre" placeholder="Action, Drama">
+        </div>
+        <div class="form-row">
+          <label>Rating (0-10)</label>
+          <input type="number" name="rating" min="0" max="10" step="0.1">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" onclick="hideModal('add-movie-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Movie</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD SERIES MODAL -->
+  <div id="add-series-modal" class="modal" style="display:none">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Series</h2>
+        <button class="modal-close" onclick="hideModal('add-series-modal')">&times;</button>
+      </div>
+      <form id="add-series-form" onsubmit="return addSeries(event)">
+        <div class="form-row">
+          <label>Title (English)</label>
+          <input type="text" name="title" required>
+        </div>
+        <div class="form-row">
+          <label>Title (Arabic)</label>
+          <input type="text" name="title_ar">
+        </div>
+        <div class="form-row">
+          <label>TMDB ID</label>
+          <input type="text" name="tmdb_id" placeholder="from themoviedb.com">
+        </div>
+        <div class="form-row">
+          <label>IMDB ID</label>
+          <input type="text" name="imdb_id" placeholder="e.g. tt0944947">
+        </div>
+        <div class="form-row">
+          <label>Poster URL</label>
+          <input type="text" name="poster">
+        </div>
+        <div class="form-row">
+          <label>Backdrop URL</label>
+          <input type="text" name="backdrop">
+        </div>
+        <div class="form-row">
+          <label>Overview</label>
+          <textarea name="overview" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <label>Year</label>
+          <input type="text" name="year" placeholder="2024">
+        </div>
+        <div class="form-row">
+          <label>Genre</label>
+          <input type="text" name="genre" placeholder="Drama, Fantasy">
+        </div>
+        <div class="form-row">
+          <label>Rating (0-10)</label>
+          <input type="number" name="rating" min="0" max="10" step="0.1">
+        </div>
+        <div class="form-row">
+          <label>Total Seasons</label>
+          <input type="number" name="total_seasons" min="0">
+        </div>
+        <div class="form-row">
+          <label>Total Episodes</label>
+          <input type="number" name="total_episodes" min="0">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" onclick="hideModal('add-series-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Series</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EPISODE VIEWER MODAL -->
+  <div id="episode-viewer-modal" class="modal" style="display:none">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h2 id="episode-viewer-title">Episode Viewer</h2>
+        <button class="modal-close" onclick="closeEpisodeViewer()">&times;</button>
+      </div>
+      <div class="episode-controls">
+        <label>Season: <input type="number" id="viewer-season" min="1" value="1" onchange="updateEpisodeEmbed()"></label>
+        <label>Episode: <input type="number" id="viewer-episode" min="1" value="1" onchange="updateEpisodeEmbed()"></label>
+      </div>
+      <div class="preview-frame preview-large">
+        <iframe id="viewer-iframe" src="" frameborder="0" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
